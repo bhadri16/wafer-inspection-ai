@@ -1,0 +1,104 @@
+# ===========================================================
+# Wafer Inspection AI  –  Master Configuration
+# ===========================================================
+
+# ── Dataset ─────────────────────────────────────────────────
+dataset:
+  root_dir: "data"
+  num_images: 1200          # total synthetic images
+  image_size: 512           # clean reference resolution
+  lr_scale: 2               # downscaling factor  (512 → 256)
+  splits:                   # train / val / test  (must sum to 1)
+    train: 0.70
+    val:   0.15
+    test:  0.15
+  patterns:
+    - dram_grid
+    - finfet_array
+    - nand_flash
+    - logic_cell
+  noise:
+    speckle_var: 0.08       # σ² for speckle
+    gaussian_var: 0.01
+    salt_pepper_prob: 0.005
+  seed: 42
+
+# ── Restoration ─────────────────────────────────────────────
+restoration:
+  model: "swinir"           # choices: swinir | real_esrgan | diffbir
+  upscale: 2
+  # SwinIR hyper-params
+  swinir:
+    img_size: 64
+    window_size: 8
+    embed_dim: 180
+    depths: [6, 6, 6, 6, 6, 6]
+    num_heads: [6, 6, 6, 6, 6, 6]
+    mlp_ratio: 2.0
+    upsampler: "pixelshuffle"
+    resi_connection: "1conv"
+  training:
+    epochs: 80
+    batch_size: 8
+    lr: 2.0e-4
+    lr_min: 1.0e-6
+    warmup_epochs: 5
+    grad_clip: 1.0
+    loss_weights:
+      pixel: 1.0
+      perceptual: 0.1
+      ssim: 0.5
+    save_every: 10          # epochs
+    log_every: 50           # steps
+  metrics:
+    psnr_target: 30.0
+    ssim_target: 0.85
+
+# ── Feature Extraction (ViT) ─────────────────────────────────
+features:
+  backbone: "vit_base_patch16_224"   # timm model name
+  pretrained: false
+  img_size: 224
+  patch_size: 16
+  embed_dim: 768
+  periodic_attention:                # custom PPA layer
+    enabled: true
+    freq_penalty_weight: 0.05
+    num_freq_filters: 16
+  fine_tuning:
+    epochs: 40
+    batch_size: 16
+    lr: 5.0e-5
+    freeze_layers: 6      # keep first N blocks frozen
+    loss: "triplet"       # triplet margin loss
+    margin: 0.3
+
+# ── Matching ────────────────────────────────────────────────
+matching:
+  method: "feature_ncc"   # feature-space normalised cross-correlation
+  stride: 16              # sliding window stride
+  template_scale: 1.0     # template is at 1× (reference patch)
+  search_scale: 0.1       # search image is 10× shrunk  → 0.1
+  subpixel: true          # parabolic interpolation for sub-pixel peak
+  uncertainty:
+    enabled: false         # Bayesian dropout during inference
+    num_passes: 20
+    dropout_rate: 0.1
+  eval:
+    max_error_px: 2.0
+    success_rate_target: 0.95
+
+# ── Pipeline / Inference ────────────────────────────────────
+pipeline:
+  device: "cuda"          # cuda | cpu | mps
+  half_precision: true    # fp16 inference
+  torch_compile: false    # torch.compile (requires PyTorch 2.0+)
+  batch_size: 1
+  output_dir: "outputs"
+  max_inference_ms: 500   # target latency
+
+# ── Paths ────────────────────────────────────────────────────
+paths:
+  checkpoints: "checkpoints"
+  logs: "runs"
+  outputs: "outputs"

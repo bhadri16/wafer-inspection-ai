@@ -1,0 +1,33 @@
+# Python / Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Large Data & Checkpoints (generated at runtime)
+data/
+data_test/
+checkpoints/
+runs/
+*.pt
+*.pth
+*.onnx
+*.zip
+
+# Visual outputs (keep directory structure)
+outputs/images/*
+!outputs/images/.gitkeep
+outputs/metrics/*
+!outputs/metrics/.gitkeep
+outputs/reports/*
+!outputs/reports/.gitkeep

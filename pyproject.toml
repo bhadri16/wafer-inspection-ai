@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "wafer-inspection-ai"
+version = "0.1.0"
+description = "End-to-end AI pipeline for semiconductor wafer inspection: image restoration + robust template matching"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Wafer Inspection Team" }]
+
+dependencies = [
+    "torch>=2.1.0",
+    "torchvision>=0.16.0",
+    "diffusers>=0.25.0",
+    "transformers>=4.37.0",
+    "timm>=0.9.12",
+    "accelerate>=0.26.0",
+    "opencv-python>=4.9.0",
+    "numpy>=1.26.0",
+    "scipy>=1.12.0",
+    "scikit-image>=0.22.0",
+    "Pillow>=10.2.0",
+    "matplotlib>=3.8.0",
+    "tqdm>=4.66.0",
+    "pyyaml>=6.0.1",
+    "einops>=0.7.0",
+    "omegaconf>=2.3.0",
+    "rich>=13.7.0",
+    "tensorboard>=2.15.0",
+    "lpips>=0.1.4",
+    "basicsr>=1.4.2",
+    "realesrgan>=0.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "black>=24.0.0",
+    "isort>=5.13.0",
+    "mypy>=1.8.0",
+    "jupyter>=1.0.0",
+    "ipywidgets>=8.1.0",
+]
+
+[project.scripts]
+wafer-train = "scripts.train:main"
+wafer-eval  = "scripts.evaluate:main"
+wafer-infer = "scripts.infer:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "configs*", "scripts*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
